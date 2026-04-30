@@ -1,0 +1,21 @@
+# LangChain
+langchain
+langchain-core
+langchain-community
+
+# Hugging Face Integration
+langchain-huggingface
+transformers
+huggingface-hub
+
+# Streamlit
+streamlit
+
+# Fetches subtitles/transcripts from YouTube videos.
+youtube-transcript-api
+
+# Vector Database
+faiss-cpu
+
+sentence-transformers
+torchvision
