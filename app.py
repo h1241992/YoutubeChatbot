@@ -82,7 +82,9 @@ if st.session_state.video_added:
             st.markdown(user_input)
 
         # Dummy AI response (TEST ONLY)
-        response = f"Echo: {user_input}"
+        # response = f"Echo: {user_input}"
+        
+        response = rag_pipeline.get_answer(user_input)
 
         st.session_state.messages.append({
             "role": "assistant",
