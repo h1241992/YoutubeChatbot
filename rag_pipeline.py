@@ -1,11 +1,7 @@
 import util
 
-import os
-os.environ['HF_HOME'] = 'F:/HuggingFace_Cache'
-# os.environ["TRANSFORMERS_OFFLINE"] = "1"
-
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_huggingface import ChatHuggingFace, HuggingFacePipeline
+from langchain_ollama import ChatOllama
+from langchain_ollama import OllamaEmbeddings
 
 from youtube_transcript_api import YouTubeTranscriptApi, TranscriptsDisabled, YouTubeTranscriptApiException
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -16,21 +12,15 @@ from langchain_core.prompts import PromptTemplate
 from langchain_core.runnables import RunnableParallel, RunnablePassthrough, RunnableLambda
 from langchain_core.output_parsers import StrOutputParser
 
-local_embedding_model = HuggingFaceEmbeddings(model_name= 'sentence-transformers/all-MiniLM-L6-v2')
-
-llm = HuggingFacePipeline.from_model_id(
-    model_id="google/gemma-4-E2B-it",
-    task="text-generation",
-     pipeline_kwargs={
-        "max_new_tokens": 1000,
-        "temperature": 0.7,
-        "top_p": 0.9,
-        "do_sample": True,
-        "return_full_text": False,
-    }
+embedding_model = OllamaEmbeddings(
+    model="nomic-embed-text"
 )
 
-local_model_gemma = ChatHuggingFace(llm = llm)
+llm_model = ChatOllama(
+    model="qwen2.5:7b-instruct-q4_K_M",
+    temperature=0,
+)
+
 vector_store = None
 retriever = None
 prompt = PromptTemplate(
@@ -70,7 +60,7 @@ def create_vector_store(transcript_data):
     splitter = RecursiveCharacterTextSplitter(chunk_size = 1000, chunk_overlap = 200)
     chunks = splitter.create_documents([transcript_data])
 
-    vector_store = FAISS.from_documents(chunks,local_embedding_model)
+    vector_store = FAISS.from_documents(chunks,embedding_model)
     print("=========Vector store=========")
     print(vector_store.index_to_docstore_id)
 
@@ -86,7 +76,7 @@ def build_chain():
     "question" : RunnablePassthrough()
     })
     
-    main_chain = parallel_chain | prompt | local_model_gemma | parser 
+    main_chain = parallel_chain | prompt | llm_model | parser 
 
     return main_chain
 
